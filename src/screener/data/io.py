@@ -6,8 +6,8 @@ import json
 from pathlib import Path
 from typing import Iterator, List, Tuple
 
+import numpy as np
 import pandas as pd
-from sklearn.model_selection import train_test_split
 
 from screener.schema import Entity
 
@@ -51,6 +51,15 @@ def split_pairs(
 
     The same real-world entity appears in many rows (every pair of its source
     records, plus every negative it was compared against).
+
+    Assign whole clusters to train or test, keep rows whose two sides fall in the
+    same partition and drop the cross-partition rows (see DATA.md upstream).
     """
-    train, test = train_test_split(df, test_size=test_size, random_state=seed, stratify=df["label"])
+    clusters = sorted(set(df["left_cluster"]) | set(df["right_cluster"]))
+    rng = np.random.default_rng(seed)
+    n_test = int(round(len(clusters) * test_size))
+    test_clusters = set(rng.choice(clusters, size=n_test, replace=False))
+    left_test = df["left_cluster"].isin(test_clusters)
+    right_test = df["right_cluster"].isin(test_clusters)
+    train, test = df[~left_test & ~right_test], df[left_test & right_test]
     return train.reset_index(drop=True), test.reset_index(drop=True)
