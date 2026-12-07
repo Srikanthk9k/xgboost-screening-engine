@@ -29,9 +29,9 @@ from screener.data.generate import LOGIC_USER
 from screener.features.core import FEATURE_NAMES
 
 DEFAULT_PARAMS: Dict[str, Any] = {
-    "n_estimators": 300,
+    "n_estimators": 800,
     "max_depth": 4,
-    "learning_rate": 0.08,
+    "learning_rate": 0.03,
     "subsample": 0.9,
     "colsample_bytree": 0.9,
     "eval_metric": "logloss",
