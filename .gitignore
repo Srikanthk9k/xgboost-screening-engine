@@ -13,3 +13,6 @@ dist/
 spark-warehouse/
 metastore_db/
 derby.log
+
+# macOS Finder
+.DS_Store
