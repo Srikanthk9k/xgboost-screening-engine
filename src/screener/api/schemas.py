@@ -11,6 +11,7 @@ from typing import Dict, List, Optional
 
 from pydantic import BaseModel, Field, field_validator
 
+from screener.normalize import parse_date
 from screener.schema import ALL_PROPS, MATCHABLE
 
 _DATE_RE = re.compile(r"^\d{4}(-\d{2}(-\d{2})?)?$")
@@ -45,7 +46,7 @@ class EntityQuery(BaseModel):
             if len(values) > 20:
                 raise ValueError(f"too many values for {prop!r} (max 20)")
         for raw in value.get("birthDate", []):
-            if not _DATE_RE.match(raw):
+            if not _DATE_RE.match(raw) or parse_date(raw) is None:
                 raise ValueError(
                     f"birthDate {raw!r} is not an ISO date (YYYY, YYYY-MM, YYYY-MM-DD)"
                 )
@@ -55,7 +56,7 @@ class EntityQuery(BaseModel):
 class MatchRequest(BaseModel):
     queries: Dict[str, EntityQuery] = Field(..., min_length=1, max_length=20)
     threshold: Optional[float] = Field(
-        None, description="Override the model's decision threshold (0..1)."
+        None, ge=0.0, le=1.0, description="Override the model's decision threshold (0..1)."
     )
     limit: int = Field(5, ge=1, le=50)
     explain: bool = Field(False, description="Include the feature vector of every result.")

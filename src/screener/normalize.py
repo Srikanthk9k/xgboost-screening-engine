@@ -61,7 +61,8 @@ def ascii_text(text: str) -> str:
 
     ``"José  Müller-Lüdenscheidt"`` should become ``"jose muller ludenscheidt"``.
     """
-    text = unicodedata.normalize("NFC", text)
+    text = unicodedata.normalize("NFKD", text)
+    text = "".join(c for c in text if not unicodedata.combining(c))
     text = text.lower()
     text = _PUNCT.sub(" ", text)
     return _SPACES.sub(" ", text).strip()

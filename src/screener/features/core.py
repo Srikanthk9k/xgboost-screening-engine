@@ -24,6 +24,7 @@ from rapidfuzz.fuzz import token_sort_ratio
 from screener.normalize import (
     clean_countries,
     clean_dates,
+    dates_compatible,
     name_numbers,
     name_tokens,
     normalize_identifier,
@@ -94,13 +95,15 @@ def name_token_sort(query: Entity, candidate: Entity) -> float:
 
 def name_token_overlap(query: Entity, candidate: Entity) -> float:
     """Share of the shorter name's tokens that also appear in the other name."""
-    best = 0.0
+    best = NAN
     for q_name in query.names:
         q_tokens = set(name_tokens(q_name, query.schema))
         for c_name in candidate.names:
             c_tokens = set(name_tokens(c_name, candidate.schema))
+            if not q_tokens or not c_tokens:
+                continue
             overlap = len(q_tokens & c_tokens) / min(len(q_tokens), len(c_tokens))
-            best = max(best, overlap)
+            best = overlap if math.isnan(best) else max(best, overlap)
     return best
 
 
@@ -148,7 +151,7 @@ def dob_disjoint(query: Entity, candidate: Entity) -> float:
         return NAN
     for q in left:
         for c in right:
-            if q == c:
+            if dates_compatible(q, c):
                 return 0.0
     return 1.0
 

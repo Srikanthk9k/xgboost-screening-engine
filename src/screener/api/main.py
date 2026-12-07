@@ -9,7 +9,7 @@ from __future__ import annotations
 import logging
 import math
 from contextlib import asynccontextmanager
-from typing import Dict, List, Optional
+from typing import Dict, Optional
 
 from fastapi import FastAPI, HTTPException, Request
 
@@ -77,6 +77,8 @@ def healthz() -> Dict[str, str]:
 def readyz(request: Request) -> Dict[str, object]:
     """Readiness: can this instance serve /match?"""
     state = request.app.state
+    if state.scorer is None or state.index is None:
+        raise HTTPException(status_code=503, detail="model or index not loaded")
     return {
         "status": "ok",
         "model_loaded": state.scorer is not None,

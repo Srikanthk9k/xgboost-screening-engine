@@ -47,8 +47,11 @@ class Scorer:
     def score_features(self, rows: List[Dict[str, float]]) -> np.ndarray:
         if not rows:
             return np.zeros(0)
-        # Fast path: build the matrix directly instead of going through a DataFrame.
-        X = np.array([[row[name] for name in sorted(row)] for row in rows], dtype=float)
+        # Column order must be the training order recorded in metadata.json.
+        missing = set(self.features) - set(rows[0])
+        if missing:
+            raise ValueError(f"feature rows lack model features: {sorted(missing)}")
+        X = np.array([[row[name] for name in self.features] for row in rows], dtype=float)
         return self.model.predict_proba(X)[:, 1]
 
     def score(self, pairs: Sequence[Tuple[Entity, Entity]]) -> List[Dict[str, Any]]:
