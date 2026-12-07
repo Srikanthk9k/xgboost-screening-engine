@@ -1,0 +1,57 @@
+{
+  "features": [
+    "name_match",
+    "name_levenshtein",
+    "name_jaro_winkler",
+    "name_token_sort",
+    "name_token_overlap",
+    "name_numbers_mismatch",
+    "dob_exact",
+    "dob_year_match",
+    "dob_disjoint",
+    "country_match",
+    "identifier_match",
+    "gender_mismatch",
+    "schema_compatible"
+  ],
+  "threshold": 0.54,
+  "metrics": {
+    "train": {
+      "rows": 9456,
+      "positives": 4343,
+      "roc_auc": 0.9997384011958339,
+      "pr_auc": 0.9996238241473392,
+      "precision": 0.9933638443935927,
+      "recall": 0.9995394888326042,
+      "f1": 0.9964420980144612,
+      "f1_human_only": 0.9967853042479908
+    },
+    "test": {
+      "rows": 2364,
+      "positives": 1086,
+      "roc_auc": 0.9990323566115333,
+      "pr_auc": 0.9987256191490733,
+      "precision": 0.9871912168344007,
+      "recall": 0.9935543278084714,
+      "f1": 0.9903625516291877,
+      "f1_human_only": 0.9912723932016536
+    },
+    "feature_importance": {
+      "name_match": 0.0051869843155145645,
+      "name_levenshtein": 0.011899453587830067,
+      "name_jaro_winkler": 0.02549329586327076,
+      "name_token_sort": 0.4333637058734894,
+      "name_token_overlap": 0.011144601739943027,
+      "name_numbers_mismatch": 0.03791988641023636,
+      "dob_exact": 0.052020326256752014,
+      "dob_year_match": 0.28137341141700745,
+      "dob_disjoint": 0.004955509677529335,
+      "country_match": 0.08918105065822601,
+      "identifier_match": 0.021301956847310066,
+      "gender_mismatch": 0.02615979313850403,
+      "schema_compatible": 0.0
+    }
+  },
+  "trained_at": "2026-12-07T06:00:17+00:00",
+  "model_version": "20261207060017"
+}

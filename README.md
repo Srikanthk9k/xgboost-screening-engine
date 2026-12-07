@@ -65,7 +65,7 @@ OpenSanctions ideas each part adapts.
 ```
 
 ```
-private/
+xgboost-screening-engine/
 ├── src/screener/
 │   ├── schema.py            FtM-lite: Entity, schema hierarchy, property groups
 │   ├── normalize.py         names, dates, countries, identifiers (rigour-style)
@@ -82,6 +82,8 @@ private/
 ├── tests/unit/              feature logic, normalisation, data, schema
 ├── tests/integration/       pipeline, API, Spark/Pandas parity
 ├── configs/config.yaml
+├── data/                    snapshot: raw lists, judgement pairs, features
+├── artifacts/model/         snapshot: trained XGBoost model + metadata
 ├── Dockerfile               multi-stage: builder, test, runtime, spark
 ├── docker-compose.yml       pipeline → api; spark and test profiles
 ├── .github/workflows/ci.yml lint, test matrix, docker build
@@ -96,11 +98,16 @@ private/
 Needs Python 3.9+ (Docker and CI use 3.12).
 
 ```bash
-cd private
-make install        # creates .venv and installs .[api,dev]
-make pipeline       # generate → features → train
-make serve          # http://localhost:8000/docs
+cd xgboost-screening-engine
+make install        # creates .venv inside this folder and installs .[api,dev]
+make serve          # http://localhost:8000/docs, using the committed snapshot
+make pipeline       # regenerate data → features → model
 ```
+
+Everything the app needs is in this folder. The repo includes a snapshot of the
+generated data (`data/`) and the trained model (`artifacts/model/`), so the API
+runs straight after `make install`. `make pipeline` rebuilds both from scratch
+(and shows up in `git status`, since the model files get a new timestamp).
 
 **macOS:** the xgboost wheel needs the OpenMP runtime (`libomp`). Either
 `brew install libomp`, or let the Makefile point `DYLD_FALLBACK_LIBRARY_PATH`
@@ -164,8 +171,8 @@ says the test is wrong.
 ## Practice issues
 
 Each issue has a file in [`docs/issues/`](docs/issues/), so you can turn them
-into GitHub issues with `scripts/create_github_issues.sh` once this folder
-has its own GitHub repo. Difficulty: ★ quick, ★★ some digging, ★★★ design work.
+into GitHub issues with `scripts/create_github_issues.sh` once the repo is on
+GitHub (needs the GitHub CLI). Difficulty: ★ quick, ★★ some digging, ★★★ design work.
 
 ### A. Feature logic and data
 
@@ -214,11 +221,12 @@ has its own GitHub repo. Difficulty: ★ quick, ★★ some digging, ★★★ d
 
 ## Git workflow
 
-This folder is its own git repository, separate from the opensanctions clone it
-sits in, so you can push it to a new GitHub repo and have the workflow run.
+This is a standalone repository. It doesn't depend on the opensanctions code;
+that was only the reference it was modelled on. Push it to a GitHub repo of your
+own and the workflow in `.github/workflows/` runs on every push.
 
 ```bash
-cd private
+cd xgboost-screening-engine
 git log --oneline --all --graph
 ```
 
