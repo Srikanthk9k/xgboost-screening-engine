@@ -1,0 +1,48 @@
+# docker compose up --build            -> generates data, trains, then serves the API on :8000
+# docker compose --profile spark run --rm spark-features
+# docker compose --profile test  run --rm tests
+services:
+  pipeline:
+    build:
+      context: .
+      target: runtime
+    image: screener:runtime
+    command: ["screener", "pipeline"]
+    volumes:
+      - data:/data
+      - models:/models
+
+  api:
+    image: screener:runtime
+    ports:
+      - "8000:8000"
+    volumes:
+      - data:/data:ro
+      - models:/models:ro
+    depends_on:
+      pipeline:
+        condition: service_completed_successfully
+
+  spark-features:
+    profiles: ["spark"]
+    build:
+      context: .
+      target: spark
+    image: screener:spark
+    environment:
+      SCREENER_DATA_DIR: /data
+    volumes:
+      - data:/data
+    command: ["screener", "features", "--spark"]
+
+  tests:
+    profiles: ["test"]
+    build:
+      context: .
+      target: test
+    image: screener:test
+    command: ["pytest", "-q"]
+
+volumes:
+  data:
+  models:

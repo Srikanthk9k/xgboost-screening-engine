@@ -1,0 +1,17 @@
+# Relative paths are resolved from the directory you run `screener` in.
+# Environment variables SCREENER_DATA_DIR / SCREENER_MODEL_DIR / SCREENER_N_ENTITIES win.
+data:
+  dir: data
+  n_entities: 1500
+  seed: 42
+
+model:
+  dir: artifacts/model
+  test_size: 0.2
+  xgb_params:
+    n_estimators: 300
+    max_depth: 4
+    learning_rate: 0.08
+
+api:
+  candidate_limit: 30

@@ -1,0 +1,21 @@
+{
+  "queries": {
+    "person": {
+      "schema": "Person",
+      "properties": {
+        "name": ["Omar Ivanov"],
+        "birthDate": ["1975-07-05"],
+        "nationality": ["Lebanon"]
+      }
+    },
+    "company": {
+      "schema": "Company",
+      "properties": {
+        "name": ["Global Petro Trading Inc."],
+        "jurisdiction": ["China"]
+      }
+    }
+  },
+  "limit": 3,
+  "explain": false
+}
